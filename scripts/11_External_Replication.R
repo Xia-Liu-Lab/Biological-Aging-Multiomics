@@ -1,32 +1,25 @@
-# Partial validation in MTBLS1991 (Fig. 6; Tables S21-S23).
-# external_intensity: positive assay intensities, rows aligned to external_metadata.
-# Feature keys refer to frozen MAF rows. signature_coef is the SCC coefficient
-# table from module 08. rapid_ager and diabetes use 0/1; sex is categorical.
+# Biological aging and multi-omics profiling
+# Analysis: partial external replication in MTBLS1991.
+# Corresponding results: Figure 6 and Tables S21-S23.
+# SCC participant-level data require authorized access.
+# External dataset: MetaboLights accession MTBLS1991.
+# external_intensity: positive, untransformed assay intensities.
+# Rows are aligned with external_metadata; columns use MAF feature keys.
+# signature_coef: final SCC logistic coefficients from module 08.
+# rapid_ager: 0 = healthy ager, 1 = rapid ager.
+# diabetes: 0 = absent, 1 = present; sex is categorical.
 library(ggplot2)
 
-# Curated correspondences; unresolved stereochemistry is retained at parent level.
-map <- data.frame(
-  target=c("N-Acetyl-L-methionine","Cyclo(Pro-Phe)","N-lactoyl-phenylalanine","N-acetyl-D-Lactosamine",
-           "N-Acetylglucosamine 1-Phosphate","L-Cystine","3-O-Methyldopa","Mesaconic acid",
-           "3'-Adenylic acid","5,6-Dihydro-5-Methyluracil","Leu-Leu","Kojibiose","2-Furoylglycine","Heptethylene-glycol"),
-  candidate=c("N-acetylmethionine",NA,"1-carboxyethylphenylalanine",NA,"N-acetylglucosamine/N-acetylgalactosamine",
-              "cystine","3-methoxytyrosine","citraconate/glutaconate","AMP","5,6-dihydrothymine",
-              NA,NA,"N-(2-furoyl)glycine",NA),
-  evidence=c("CAS, HMDB and formula agree. CID differs. Parent annotation, chiral resolution unverified.",
-    "No supported cyclic Pro-Phe annotation.",
-    "Historical platform reassignment (doi:10.1038/s41467-024-51174-3). This MAF feature lacks corroborating structure identifiers.",
-    "No supported LacNAc linkage annotation.","Candidate lacks the phosphate group.",
-    "CAS, CID and HMDB agree. MAF InChI lacks stereochemistry. Cystine disulfide selected.",
-    "CAS and formula agree. CID and stereochemical specificity differ. Parent annotation.",
-    "Candidate represents other isomers.","MAF AMP is 5-prime. The SCC target is 3-prime.",
-    "CAS, CID, HMDB and formula agree. Stereochemistry unspecified.","No verified Leu-Leu assignment.",
-    "No verified kojibiose linkage.","CAS, CID, HMDB and formula agree.","No verified matching PEG chain length."))
-accepted <- c("N-Acetyl-L-methionine" = "met_0756", "N-lactoyl-phenylalanine" = "met_0046",
-              "L-Cystine" = "met_0424", "3-O-Methyldopa" = "met_0215",
-              "5,6-Dihydro-5-Methyluracil" = "met_0259", "2-Furoylglycine" = "met_0711")
-map[["feature"]] <- unname(accepted[map[["target"]]])
-map[["status"]] <- ifelse(is.na(map[["feature"]]), "Excluded",
-  ifelse(map[["target"]] == "N-lactoyl-phenylalanine", "Putative reassignment", "Annotation-supported"))
+# Matched metabolites in MTBLS1991.
+# N-lactoyl-phenylalanine correspondence is putative.
+accepted <- c(
+  "N-Acetyl-L-methionine" = "met_0756",
+  "N-lactoyl-phenylalanine" = "met_0046",
+  "L-Cystine" = "met_0424",
+  "3-O-Methyldopa" = "met_0215",
+  "5,6-Dihydro-5-Methyluracil" = "met_0259",
+  "2-Furoylglycine" = "met_0711"
+)
 beta <- setNames(signature_coef[["coefficient"]], signature_coef[["metabolite"]])
 V <- as.matrix(external_intensity[, unname(accepted), drop = FALSE])
 colnames(V) <- names(accepted)
